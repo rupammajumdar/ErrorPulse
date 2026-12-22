@@ -3,7 +3,9 @@
  * Automatically attaches the JWT Bearer token for authenticated requests.
  */
 
-const API_BASE = '/api'
+const API_BASE = import.meta.env.VITE_API_BASE_URL
+  ? `${import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '')}/api`
+  : '/api'
 const TOKEN_KEY = 'errorpulse_auth_token'
 
 export function getStoredToken() {
