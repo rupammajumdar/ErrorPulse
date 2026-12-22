@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import cors from 'cors'
@@ -215,6 +216,18 @@ app.delete('/api/tests/:id', requireAuth, async (req, res) => {
     res.status(400).json({ error: err.message })
   }
 })
+
+// Serve built Vite frontend from dist/ in production (single Railway service)
+const distDir = path.join(__dirname, '..', 'dist')
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir))
+  app.get('/{*splat}', (req, res) => {
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ error: 'API route not found' })
+    }
+    return res.sendFile(path.join(distDir, 'index.html'))
+  })
+}
 
 async function start() {
   if (!MONGODB_URI) {
