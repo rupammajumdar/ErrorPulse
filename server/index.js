@@ -17,7 +17,7 @@ dotenv.config({ path: path.join(__dirname, '.env') })
 const app = express()
 const PORT = Number(process.env.PORT) || 5000
 const MONGODB_URI = process.env.MONGODB_URI
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || ''
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || ''
 const JWT_SECRET = process.env.JWT_SECRET || 'errorpulse-dev-secret-change-in-production'
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID || undefined)
