@@ -230,25 +230,25 @@ if (fs.existsSync(distDir)) {
 }
 
 async function start() {
-  if (!MONGODB_URI) {
-    console.error('Missing MONGODB_URI in server/.env')
-    process.exit(1)
-  }
+  // Listen on 0.0.0.0 immediately so Railway's proxy always reaches the app
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`ErrorPulse API running on http://0.0.0.0:${PORT}`)
+    if (!GOOGLE_CLIENT_ID) {
+      console.warn('Warning: GOOGLE_CLIENT_ID is not set.')
+    }
+    if (!MONGODB_URI) {
+      console.error('Error: MONGODB_URI is not set.')
+    }
+  })
+
+  if (!MONGODB_URI) return
 
   try {
-    await mongoose.connect(MONGODB_URI)
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
     console.log(`MongoDB connected to database: ${mongoose.connection.name}`)
   } catch (err) {
     console.error('MongoDB connection failed:', err.message)
-    process.exit(1)
   }
-
-  app.listen(PORT, () => {
-    console.log(`ErrorPulse API running on http://localhost:${PORT}`)
-    if (!GOOGLE_CLIENT_ID) {
-      console.warn('Warning: GOOGLE_CLIENT_ID is not set in server/.env yet.')
-    }
-  })
 }
 
 start()
